@@ -1,0 +1,47 @@
+---
+import SocialIcons from "@/components/SocialIcons.astro"
+import { SITE, SOCIALS } from "@/consts"
+---
+
+<footer>
+  <p>
+    &copy; {new Date().getFullYear()}
+    {SITE.title}
+    · <span class="local-time" id="local-time">…</span>
+  </p>
+  <SocialIcons links={SOCIALS} />
+</footer>
+
+<style>
+  footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-block: var(--space-xs) var(--page-offset-bottom);
+
+    @media (width >= 40rem) {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    p {
+      font-size: var(--step--1);
+      color: var(--muted-foreground);
+    }
+  }
+</style>
+
+<script>
+  function updateLocalTime() {
+    const el = document.getElementById("local-time")
+    if (!el) return
+    const time = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "Asia/Bahrain",
+    }).format(new Date())
+    el.textContent = `${time}, Bahrain`
+  }
+  updateLocalTime()
+  setInterval(updateLocalTime, 30_000)
+</script>

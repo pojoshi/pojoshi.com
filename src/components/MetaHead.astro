@@ -1,0 +1,68 @@
+---
+import sansWoff2 from "@/assets/fonts/IBMPlexSans-VariableFont_wdth,wght.woff2?url"
+import sansItalicWoff2 from "@/assets/fonts/IBMPlexSans-Italic-VariableFont_wdth,wght.woff2?url"
+import { SITE } from "@/consts"
+---
+
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, user-scalable=yes"
+  >
+  <meta name="generator" content={Astro.generator}>
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content={SITE.title}>
+  <meta
+    name="format-detection"
+    content="telephone=no,date=no,address=no,email=no,url=no"
+  >
+
+  <meta
+    name="theme-color"
+    content="#1a1b26"
+    media="(prefers-color-scheme: dark)"
+  >
+  <meta
+    name="theme-color"
+    content="#f8f9fc"
+    media="(prefers-color-scheme: light)"
+  >
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <link rel="sitemap" href="/sitemap-index.xml">
+
+  <link rel="preload" href={sansWoff2} as="font" type="font/woff2" crossorigin>
+  <link
+    rel="preload"
+    href={sansItalicWoff2}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  >
+
+  <script is:inline>
+    // dark-first: default to dark on a first visit. "auto" is mapped
+    // once to the current system preference, then stored as light or dark.
+    let theme = localStorage.theme
+    if (theme === "auto") {
+      theme = matchMedia("(prefers-color-scheme: light)").matches
+        ? "light"
+        : "dark"
+    }
+    const resolved = theme === "light" || theme === "dark" ? theme : "dark"
+    document.documentElement.dataset.theme = resolved
+    localStorage.theme = resolved
+  </script>
+
+  <slot />
+</head>

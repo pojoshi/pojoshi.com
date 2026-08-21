@@ -1,0 +1,240 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import Layout from "@/layouts/Layout.astro"
+import { CURRENT_ROLE, POSITIONING, SOCIALS, TAGLINE, SITE } from "@/consts"
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: SITE.title,
+  alternateName: "Pooja Rajendra Joshi",
+  url: "https://pojoshi.com",
+  sameAs: SOCIALS.filter((s) => !s.href.startsWith("mailto:")).map((s) => s.href),
+}
+
+---
+
+<Layout>
+  <MetaPage slot="head" description={POSITIONING} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        {TAGLINE}
+      </p>
+      <h1>Hey, I'm Pooja Joshi.</h1>
+      <p class="positioning">{POSITIONING}</p>
+
+      <div class="hero-links">
+        {SOCIALS.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
+          ))}
+      </div>
+    </div>
+
+    <div class="avatar-wrap" aria-hidden="true">
+      <img
+        class="avatar"
+        src="/images/avatar.jpg"
+        alt=""
+        width="112"
+        height="112"
+        onerror="this.closest('.avatar-wrap').classList.add('avatar-missing')"
+      >
+      <span class="avatar-fallback">PJ</span>
+    </div>
+  </section>
+
+  <hr>
+
+  <section class="now">
+    <h2>Currently</h2>
+    <p>
+      <strong>{CURRENT_ROLE.role}</strong> at <em>{CURRENT_ROLE.company}</em>, a cybersecurity
+      SaaS company based in Bahrain. I own the distributed vulnerability scanning
+      platform, processing 300K+ assets
+      across 1k+ organizations every week. Alongside it, I've built the AI
+      classification and code-leak detection systems that turn that scale into signal our
+      customers can actually act on. I enjoy this kind of work: the kind where good
+      judgment on system design pays off directly, in cost, speed, and trust.
+    </p>
+  </section>
+
+  <section class="prompt-hint">
+    <p>
+      Press <kbd><span class="mod">⌘</span>K</kbd> (or <kbd>Ctrl K</kbd>) to jump
+      anywhere on this site, or find a way to reach me.
+    </p>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-l);
+
+    .hero-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      font-size: var(--step--1);
+      letter-spacing: 0.02em;
+      color: var(--muted-foreground);
+      margin-block-end: var(--space-2xs);
+    }
+
+    h1 {
+      font-size: var(--step-3);
+      font-weight: var(--font-weight-medium);
+      letter-spacing: -0.02em;
+      color: var(--foreground);
+      margin-block-end: var(--space-s);
+    }
+
+    .positioning {
+      max-width: 42rem;
+      font-size: var(--step-0);
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+  }
+
+  .avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-block-start: 0.2em;
+    animation: avatar-float 6s ease-in-out infinite;
+
+    @media (width < 30rem) {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+
+  .avatar,
+  .avatar-fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    transition:
+      transform 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .avatar-fallback {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--step--1);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.02em;
+    color: var(--muted-foreground);
+    background: var(--muted);
+  }
+
+  .avatar-wrap.avatar-missing {
+    .avatar {
+      display: none;
+    }
+    .avatar-fallback {
+      display: flex;
+    }
+  }
+
+  .avatar-wrap:hover {
+    .avatar,
+    .avatar-fallback {
+      transform: scale(1.06) rotate(-2deg);
+      border-color: var(--ring);
+    }
+  }
+
+  @keyframes avatar-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.3rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-wrap {
+      animation: none;
+    }
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-block-start: var(--space-m);
+
+    a {
+      font-size: var(--step--1);
+      color: var(--foreground);
+      text-decoration-line: underline;
+      text-decoration-color: var(--border);
+      text-underline-offset: 0.2em;
+
+      &:hover {
+        text-decoration-color: var(--foreground);
+      }
+    }
+  }
+
+  hr {
+    margin-block: var(--space-l);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .now {
+    h2 {
+      font-size: var(--step--1);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-block-end: var(--space-2xs);
+    }
+
+    p {
+      color: var(--foreground);
+      line-height: 1.6;
+
+      em {
+        color: var(--muted-foreground);
+        font-style: normal;
+      }
+    }
+  }
+
+  .prompt-hint {
+    margin-block-start: var(--space-xl);
+
+    p {
+      font-size: var(--step--1);
+      color: var(--muted-foreground);
+    }
+
+    kbd {
+      padding: 0.05rem 0.4rem;
+      font-size: 0.9em;
+      border: 1px solid var(--border);
+      border-radius: 0.25rem;
+    }
+
+    .mod {
+      font-size: 0.9em;
+    }
+  }
+</style>

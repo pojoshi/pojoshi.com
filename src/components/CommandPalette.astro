@@ -1,0 +1,657 @@
+---
+import { SOCIALS } from "@/consts"
+---
+
+<dialog id="command-palette" aria-label="Command palette">
+  <div class="palette-inner">
+    <div class="palette-input-row">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+        <path d="M20 20l-3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+      </svg>
+      <input
+        id="command-input"
+        type="text"
+        placeholder="Type a command or search…"
+        autocomplete="off"
+        spellcheck="false"
+      >
+    </div>
+    <ul id="command-list" role="listbox"></ul>
+    <p class="palette-empty" id="command-empty" hidden>No results found.</p>
+    <div class="palette-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+      <span><kbd>↵</kbd> to select</span>
+      <span><kbd>esc</kbd> to close</span>
+    </div>
+  </div>
+</dialog>
+
+<script define:vars={{
+  socials: SOCIALS.map(({ href, label }) => ({ href, label })),
+}}>
+  function initCommandPalette() {
+    const svg = (d) =>
+      `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`
+
+    const icons = {
+      home: svg("M11.2 3.4a1.2 1.2 0 0 1 1.6 0l8 7.4a.9.9 0 0 1-1.2 1.35L19 11.5V19a1.5 1.5 0 0 1-1.5 1.5h-3.2A1.3 1.3 0 0 1 13 19.2V15.5h-2v3.7A1.3 1.3 0 0 1 9.7 20.5H6.5A1.5 1.5 0 0 1 5 19v-7.5l-.6.55A.9.9 0 1 1 3.2 10.8z"),
+      link: svg("M10.1 13.9a4 4 0 0 1 0-5.66l2.12-2.12a4 4 0 1 1 5.66 5.66l-1.06 1.06a.75.75 0 0 1-1.06-1.06l1.06-1.06a2.5 2.5 0 0 0-3.54-3.54L11.16 9.3a2.5 2.5 0 0 0 0 3.54.75.75 0 1 1-1.06 1.06m3.8-3.8a.75.75 0 0 1 1.06 0 4 4 0 0 1 0 5.66l-2.12 2.12a4 4 0 1 1-5.66-5.66l1.06-1.06a.75.75 0 0 1 1.06 1.06l-1.06 1.06a2.5 2.5 0 1 0 3.54 3.54l2.12-2.12a2.5 2.5 0 0 0 0-3.54.75.75 0 0 1 0-1.06"),
+      mail: svg("M4.5 6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5zm1.6.9 5.55 3.96a.6.6 0 0 0 .7 0L17.9 7.4H6.1z"),
+      github: svg("M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.17-3.37-1.17-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.1.39-1.99 1.03-2.7-.1-.25-.45-1.28.1-2.66 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.7.11 2.5.32 1.9-1.29 2.74-1.02 2.74-1.02.55 1.38.2 2.41.1 2.66.64.71 1.03 1.6 1.03 2.7 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.76c0 .27.18.59.69.48A10 10 0 0 0 12 2"),
+      linkedin: svg("M6.5 9H4v11h2.5zm.2-3.25A1.6 1.6 0 1 1 5.1 4.15a1.6 1.6 0 0 1 1.6 1.6M20 20h-2.5v-5.4c0-1.29-.02-2.95-1.8-2.95s-2.08 1.4-2.08 2.85V20H11V9h2.4v1.52h.03c.33-.63 1.15-1.3 2.37-1.3 2.53 0 3.2 1.67 3.2 3.84z"),
+      theme: svg("M12 3.25a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V4A.75.75 0 0 1 12 3.25m0 13.5A4.75 4.75 0 1 0 12 6.25a4.75 4.75 0 0 0 0 9.5M4 12a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 12m13 0a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5A.75.75 0 0 1 17 12m-9.9 5.9a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06L7.1 18.96a.75.75 0 0 1 0-1.06m8.68 0a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 1 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06M8.16 4.98a.75.75 0 0 1 0 1.06L7.1 7.1A.75.75 0 0 1 6.04 6.04l1.06-1.06a.75.75 0 0 1 1.06 0m8.68 0a.75.75 0 0 1 1.06 0l1.06 1.06A.75.75 0 0 1 17.9 7.1l-1.06-1.06a.75.75 0 0 1 0-1.06"),
+      terminal: svg("M6 6l1.5-1.5L14 12l-6.5 7.5L6 18l5-6zM10 17h6v2h-6z"),
+    }
+
+    const socialIcons = {
+      GitHub: icons.github,
+      LinkedIn: icons.linkedin,
+      Email: icons.mail,
+    }
+
+    const socialShortcuts = {
+      GitHub: ["s"],
+      LinkedIn: ["i"],
+      Research: ["r"],
+    }
+
+    const actions = {
+      nav: (href) => () => {
+        window.location.href = href
+      },
+      social: (href) => () => {
+        window.open(href, "_blank", "noopener,noreferrer")
+      },
+      theme: () => {
+        document.getElementById("theme-toggle")?.click()
+      },
+      copyUrl: () => {
+        navigator.clipboard?.writeText(window.location.href)
+      },
+      whoami: () => {
+        showTerminalToast([
+          "$ whoami",
+          "pooja joshi | backend & platform engineer",
+          "building reliable systems for the things that matter when nobody's looking",
+        ])
+      },
+    }
+
+    // -----------------------------------------------------------------
+    // easter egg: not listed in "commands", so it never shows up in the
+    // default ⌘K list or in ordinary fuzzy search. it only appears when
+    // someone types the exact trigger word, the way a real terminal
+    // would respond to a command it recognizes.
+    // -----------------------------------------------------------------
+    const hiddenCommands = [
+      {
+        trigger: "whoami",
+        label: "whoami",
+        group: "??",
+        icon: icons.terminal,
+        run: actions.whoami,
+      },
+    ]
+
+    let toastTimer = 0
+    function showTerminalToast(lines) {
+      window.clearTimeout(toastTimer)
+      document.querySelector(".terminal-toast")?.remove()
+
+      const toast = document.createElement("div")
+      toast.className = "terminal-toast"
+      toast.setAttribute("role", "status")
+      toast.innerHTML = lines
+        .map((line) => `<span class="tt-line">${line || "&nbsp;"}</span>`)
+        .join("")
+      const cursor = document.createElement("span")
+      cursor.className = "tt-cursor"
+      toast.lastElementChild.appendChild(cursor)
+
+      document.body.appendChild(toast)
+      requestAnimationFrame(() => toast.classList.add("is-visible"))
+
+      const dismiss = () => {
+        toast.classList.remove("is-visible")
+        window.setTimeout(() => toast.remove(), 200)
+      }
+      toast.addEventListener("click", dismiss)
+      toastTimer = window.setTimeout(dismiss, 6000)
+    }
+
+    const commands = [
+      {
+        label: "Copy Link",
+        group: "General",
+        icon: icons.link,
+        shortcut: ["l"],
+        run: actions.copyUrl,
+      },
+      {
+        label: "Send Email",
+        group: "General",
+        icon: socialIcons.Email,
+        shortcut: ["e"],
+        run: actions.social(
+          socials.find((s) => s.label === "Say Hi")?.href ?? "mailto:",
+        ),
+      },
+      {
+        label: "Toggle Theme",
+        group: "General",
+        icon: icons.theme,
+        shortcut: ["t"],
+        run: actions.theme,
+      },
+      ...socials
+        .filter((s) => s.label !== "Say Hi")
+        .map((s) => ({
+          label: s.label,
+          group: "General",
+          icon: socialIcons[s.label] ?? icons.link,
+          shortcut: socialShortcuts[s.label],
+          run: actions.social(s.href),
+        })),
+      {
+        label: "Home",
+        group: "Go To",
+        icon: icons.home,
+        shortcut: ["g", "h"],
+        run: actions.nav("/"),
+      },
+    ]
+
+    const dialog = document.getElementById("command-palette")
+    const input = document.getElementById("command-input")
+    const list = document.getElementById("command-list")
+    const empty = document.getElementById("command-empty")
+    if (!dialog || !input || !list || !empty) return
+
+    let filtered = commands
+    let activeIndex = 0
+
+    function fuzzyScore(query, target) {
+      query = query.toLowerCase()
+      target = target.toLowerCase()
+      if (!query) return 0
+      if (target.includes(query)) return target.indexOf(query) === 0 ? 2 : 1
+      let qi = 0
+      for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+        if (target[ti] === query[qi]) qi++
+      }
+      return qi === query.length ? 0.5 : -1
+    }
+
+    function renderList() {
+      list.innerHTML = ""
+      empty.hidden = filtered.length !== 0
+
+      let lastGroup = ""
+      filtered.forEach((cmd, i) => {
+        if (cmd.group !== lastGroup) {
+          const groupEl = document.createElement("li")
+          groupEl.className = "command-group"
+          groupEl.textContent = cmd.group
+          groupEl.setAttribute("role", "presentation")
+          list.appendChild(groupEl)
+          lastGroup = cmd.group
+        }
+        const item = document.createElement("li")
+        item.className = "command-item"
+        item.role = "option"
+        item.dataset.index = String(i)
+        item.setAttribute("aria-selected", String(i === activeIndex))
+
+        const iconEl = document.createElement("span")
+        iconEl.className = "command-icon"
+        iconEl.innerHTML = cmd.icon
+
+        const labelEl = document.createElement("span")
+        labelEl.className = "command-label"
+        labelEl.textContent = cmd.label
+
+        item.append(iconEl, labelEl)
+
+        if (cmd.shortcut?.length) {
+          const keys = document.createElement("span")
+          keys.className = "command-keys"
+          for (const key of cmd.shortcut) {
+            const kbd = document.createElement("kbd")
+            kbd.textContent = key
+            keys.appendChild(kbd)
+          }
+          item.appendChild(keys)
+        }
+
+        list.appendChild(item)
+      })
+    }
+
+    function setActive(index) {
+      activeIndex = Math.max(0, Math.min(index, filtered.length - 1))
+      for (const el of list.querySelectorAll(".command-item")) {
+        el.setAttribute(
+          "aria-selected",
+          String(Number(el.dataset.index) === activeIndex),
+        )
+      }
+      list
+        .querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: "nearest" })
+    }
+
+    function filterCommands() {
+      const query = input.value.trim()
+      const hidden = hiddenCommands.find(
+        (h) => h.trigger === query.toLowerCase(),
+      )
+      filtered = hidden
+        ? [hidden]
+        : query
+          ? commands
+              .map((cmd) => ({ cmd, score: fuzzyScore(query, cmd.label) }))
+              .filter(({ score }) => score >= 0)
+              .sort((a, b) => b.score - a.score)
+              .map(({ cmd }) => cmd)
+          : commands
+      activeIndex = 0
+      renderList()
+    }
+
+    function runIndex(index) {
+      const cmd = filtered[index]
+      if (!cmd) return
+      close()
+      cmd.run()
+    }
+
+    function open() {
+      filtered = commands
+      activeIndex = 0
+      input.value = ""
+      renderList()
+      dialog.showModal()
+      requestAnimationFrame(() => {
+        dialog.classList.add("is-open")
+        input.focus()
+      })
+    }
+
+    function close() {
+      dialog.classList.remove("is-open")
+      dialog.close()
+    }
+
+    const SEQUENCE_MS = 1000
+    let pendingKeys = []
+    let pendingTimer = 0
+
+    function isTypingTarget(el) {
+      if (!el || !(el instanceof HTMLElement)) return false
+      const tag = el.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true
+      return el.isContentEditable
+    }
+
+    function shortcutOf(cmd) {
+      return cmd.shortcut?.join(" ") ?? ""
+    }
+
+    function matchShortcut(keys) {
+      const joined = keys.join(" ")
+      return commands.find((cmd) => shortcutOf(cmd) === joined)
+    }
+
+    function isShortcutPrefix(keys) {
+      const joined = keys.join(" ")
+      return commands.some((cmd) => {
+        const parts = cmd.shortcut
+        if (!parts || parts.length <= keys.length) return false
+        return parts.slice(0, keys.length).join(" ") === joined
+      })
+    }
+
+    function runCommand(cmd) {
+      pendingKeys = []
+      window.clearTimeout(pendingTimer)
+      if (dialog.open) close()
+      cmd.run()
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const isMod = e.metaKey || e.ctrlKey
+      if (isMod && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        pendingKeys = []
+        window.clearTimeout(pendingTimer)
+        dialog.open ? close() : open()
+        return
+      }
+
+      if (
+        e.key === "/" &&
+        !dialog.open &&
+        !isTypingTarget(document.activeElement)
+      ) {
+        e.preventDefault()
+        open()
+        return
+      }
+
+      // sequential shortcuts (g then e, l, …): they fire on
+      // the page, not while a field or the palette search is focused.
+      if (dialog.open || isTypingTarget(document.activeElement)) {
+        pendingKeys = []
+        return
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      if (e.key.length !== 1) {
+        pendingKeys = []
+        return
+      }
+
+      const key = e.key.toLowerCase()
+      if (key < "a" || key > "z") {
+        pendingKeys = []
+        return
+      }
+
+      const next = [...pendingKeys, key]
+      const exact = matchShortcut(next)
+      const prefix = isShortcutPrefix(next)
+
+      if (prefix) {
+        e.preventDefault()
+        pendingKeys = next
+        window.clearTimeout(pendingTimer)
+        pendingTimer = window.setTimeout(() => {
+          pendingKeys = []
+        }, SEQUENCE_MS)
+        return
+      }
+
+      if (exact) {
+        e.preventDefault()
+        runCommand(exact)
+        return
+      }
+
+      pendingKeys = []
+    })
+
+    document.getElementById("command-trigger")?.addEventListener("click", open)
+
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) close()
+    })
+    dialog.addEventListener("cancel", () => {
+      dialog.classList.remove("is-open")
+    })
+
+    input.addEventListener("input", filterCommands)
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault()
+        setActive(activeIndex + 1)
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault()
+        setActive(activeIndex - 1)
+      } else if (e.key === "Enter") {
+        e.preventDefault()
+        runIndex(activeIndex)
+      } else if (e.key === "Escape") {
+        close()
+      }
+    })
+
+    list.addEventListener("mouseover", (e) => {
+      const item = e.target.closest(".command-item")
+      if (!item) return
+      setActive(Number(item.dataset.index))
+    })
+
+    list.addEventListener("click", (e) => {
+      const item = e.target.closest(".command-item")
+      if (!item) return
+      runIndex(Number(item.dataset.index))
+    })
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCommandPalette)
+  } else {
+    initCommandPalette()
+  }
+</script>
+
+<style is:global>
+  dialog#command-palette {
+    width: min(36rem, calc(100vw - 2rem));
+    padding: 0;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1.5rem 4rem -1rem rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    opacity: 0;
+    scale: 0.97;
+    transition:
+      opacity 0.12s ease,
+      scale 0.12s ease;
+
+    &[open] {
+      margin: 16vh auto auto;
+    }
+
+    &.is-open {
+      opacity: 1;
+      scale: 1;
+    }
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+  }
+
+  #command-palette .palette-inner {
+    display: flex;
+    flex-direction: column;
+    max-height: min(28rem, 68svh);
+  }
+
+  #command-palette .palette-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1rem;
+    border-block-end: 1px solid var(--border);
+  }
+
+  #command-palette .search-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+
+  #command-palette .palette-input-row input {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--step-0);
+    color: var(--foreground);
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+
+  #command-palette .palette-input-row input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  #command-palette #command-list {
+    overflow-y: auto;
+    padding: 0.35rem;
+  }
+
+  #command-palette .command-group {
+    padding: 0.55rem 0.65rem 0.2rem;
+    font-size: 0.68rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  #command-palette .command-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.6rem;
+    font-size: var(--step--1);
+    color: var(--foreground);
+    border-radius: 0.45rem;
+    cursor: pointer;
+  }
+
+  #command-palette .command-item[aria-selected="true"] {
+    background: var(--muted);
+  }
+
+  #command-palette .command-item[aria-selected="true"] .command-icon {
+    color: var(--foreground);
+  }
+
+  #command-palette .command-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+  }
+
+  #command-palette .command-icon svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  #command-palette .command-label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #command-palette .command-keys {
+    display: inline-flex;
+    gap: 0.2rem;
+    margin-inline-start: auto;
+  }
+
+  #command-palette .command-keys kbd {
+    min-width: 1.15rem;
+    padding: 0.08rem 0.32rem;
+    font-family: inherit;
+    font-size: 0.68rem;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: lowercase;
+    color: var(--muted-foreground);
+    background: color-mix(in oklab, var(--muted) 70%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+  }
+
+  #command-palette .palette-empty {
+    padding: 1.4rem;
+    font-size: var(--step--1);
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  #command-palette .palette-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.7rem;
+    color: var(--muted-foreground);
+    border-block-start: 1px solid var(--border);
+  }
+
+  #command-palette .palette-footer kbd {
+    display: inline-block;
+    margin-inline-end: 0.12rem;
+    padding: 0.05rem 0.28rem;
+    font-family: inherit;
+    font-size: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.2rem;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* easter egg toast: terminal-style card for the ⌘K "whoami" reveal */
+  /* ---------------------------------------------------------------- */
+  .terminal-toast {
+    position: fixed;
+    z-index: 10000;
+    inset-inline-end: 1.25rem;
+    inset-block-end: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    max-width: min(24rem, calc(100vw - 2.5rem));
+    padding: 0.9rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    box-shadow: 0 1.5rem 4rem -1rem rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.18s ease,
+      translate 0.18s ease;
+  }
+
+  .terminal-toast.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .terminal-toast .tt-line:first-child {
+    color: var(--gray-9);
+  }
+
+  .terminal-toast .tt-cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-inline-start: 0.15em;
+    vertical-align: -0.15em;
+    background: var(--accent);
+    animation: tt-blink 1s step-end infinite;
+  }
+
+  @keyframes tt-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-toast {
+      transition: none;
+    }
+    .terminal-toast .tt-cursor {
+      animation: none;
+    }
+  }
+</style>
